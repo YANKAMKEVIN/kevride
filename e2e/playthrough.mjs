@@ -42,7 +42,6 @@ function watch(page, label) {
     if (m.type() === 'error') errors.push(`${label}: ${m.text()}`);
   });
 }
-const screen = (page) => page.evaluate(() => document.body.dataset.screen);
 const waitScreen = (page, name, timeout = 90000) => page.waitForFunction((n) => document.body.dataset.screen === n, name, { timeout });
 const click = (page, id) => page.locator(`[data-testid=${id}]`).first().click();
 const shot = (page, name) => page.screenshot({ path: `${OUT}/${name}.png` });
