@@ -103,9 +103,14 @@ try {
   const fps = await measureFps(page);
   check(fps >= MIN_FPS, `cadence en session : ${fps.toFixed(0)} images/s (minimum ${MIN_FPS} sur l'émulateur sans carte graphique)`);
 
-  // Bouton retour du téléphone : pause (chrono figé), puis reprise.
-  await enJeu(page);
-  await back();
+  // Bouton retour du téléphone : pause (chrono figé), puis reprise. Si l'écran d'accueil
+  // d'Android est repassé devant, l'appli se met d'elle-même en pause : on la remet en jeu
+  // avant d'appuyer, sinon le retour reprendrait la session au lieu de la mettre en pause.
+  for (let k = 0; k < 3; k++) {
+    await enJeu(page);
+    if ((await inForeground()) && (await etat(page)).phase === 'play') break;
+  }
+  await sh('input keyevent KEYCODE_BACK');
   if (await until(page, 'retour en session : pause', () => window.__kevride.state().phase === 'paused' && !!document.querySelector('[data-testid=pause]'), 8000)) check(true, "retour en session : pause (l'appli ne se ferme pas)");
   else await diag('retour en session');
   const t = (await etat(page)).time;
