@@ -8,11 +8,19 @@
  * Lancer : npm run mobile:test -- [chemin/vers/app.apk]
  * (APK de debug par défaut : il autorise l'inspection de la WebView par adb)
  */
-import { back, check, diag, finish, homeAndBack, inForeground, launch, measureFps, MIN_FPS, screenPoint, sh, shot, sleep, tapOn, until, VERSION } from './android-kit.mjs';
+import { back, check, diag, finish, front, homeAndBack, inForeground, launch, measureFps, MIN_FPS, screenPoint, sh, shot, sleep, tapOn, until, VERSION } from './android-kit.mjs';
 
 const APK = process.argv[2] || 'android/app/build/outputs/apk/debug/app-debug.apk';
 const etat = (page) => page.evaluate(() => window.__kevride.state());
 const paysage = (page) => page.evaluate(() => innerWidth > innerHeight);
+
+/** Remet l'appli au premier plan et la session en marche (l'écran d'accueil d'Android repasse parfois devant). */
+async function enJeu(page) {
+  await front();
+  if ((await etat(page)).phase !== 'paused') return;
+  await tapOn(page, '[data-testid=resume]');
+  await page.waitForFunction(() => window.__kevride.state().phase === 'play', null, { timeout: 5000 }).catch(() => {});
+}
 
 /** Doigt posé au centre d'un élément puis glissé de (dx, dy) pixels CSS, sans attendre la fin. */
 async function glisserDepuis(page, sel, dx, dy, ms) {
@@ -69,7 +77,8 @@ try {
 
   // Bouton SAUT maintenu puis relâché : ollie (geste rejoué si l'émulateur lent l'a perdu).
   let saut = false;
-  for (let k = 0; k < 3 && !saut; k++) {
+  for (let k = 0; k < 4 && !saut; k++) {
+    await enJeu(page);
     await tapOn(page, '[data-testid=btn-jump]', { holdMs: 300, background: true });
     saut = await page.waitForFunction(() => window.__kevride.state().mode === 'air', null, { timeout: 4000, polling: 50 }).then(() => true, () => false);
     await sleep(800);
@@ -78,7 +87,8 @@ try {
 
   // Joystick poussé vers la droite au doigt.
   let pousse = false;
-  for (let k = 0; k < 3 && !pousse; k++) {
+  for (let k = 0; k < 4 && !pousse; k++) {
+    await enJeu(page);
     await glisserDepuis(page, '[data-testid=stick]', 70, 0, 2500);
     pousse = await page.waitForFunction(() => window.__kevride.app.controls.touch.x > 0.5, null, { timeout: 4000, polling: 50 }).then(() => true, () => false);
     await sleep(2800);
@@ -88,11 +98,13 @@ try {
   await shot('3-session');
 
   // Pilote automatique pour mesurer la cadence d'images en pleine session.
+  await enJeu(page);
   await page.evaluate(() => window.__kevride.setBot(true));
   const fps = await measureFps(page);
   check(fps >= MIN_FPS, `cadence en session : ${fps.toFixed(0)} images/s (minimum ${MIN_FPS} sur l'émulateur sans carte graphique)`);
 
   // Bouton retour du téléphone : pause (chrono figé), puis reprise.
+  await enJeu(page);
   await back();
   if (await until(page, 'retour en session : pause', () => window.__kevride.state().phase === 'paused' && !!document.querySelector('[data-testid=pause]'), 8000)) check(true, "retour en session : pause (l'appli ne se ferme pas)");
   else await diag('retour en session');
