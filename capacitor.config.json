@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevride",
+  "appName": "KEVRIDE",
+  "webDir": "dist",
+  "backgroundColor": "#1d2b4f",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#1d2b4f",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}

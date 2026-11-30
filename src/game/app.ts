@@ -3,6 +3,7 @@ import { applySession, type Profile, type Rewards } from '../career/profile';
 import { boardById, computeStats, riderById } from '../career/riders';
 import { Controls } from '../input/controls';
 import { mountTouch } from '../input/touch';
+import type { ActionRetour } from '../native/retour';
 import { Renderer } from '../render/renderer';
 import { SaveStore, browserStorage, type Settings } from '../save/save';
 import { Hud } from '../ui/hud';
@@ -174,6 +175,26 @@ export class App {
       this.audio.suspend(false);
       this.closeOverlay();
     }
+  }
+
+  // ------------------------------------------------------------ appli Android
+  /** Bouton retour du téléphone (sauf « quitter », géré par l'appli). */
+  retour(a: Exclude<ActionRetour, 'quitter'>): void {
+    if (a === 'pause' || a === 'reprendre') this.togglePause();
+    else {
+      if (this.screen === 'play') this.audio.stopMusic();
+      this.go(a);
+    }
+  }
+
+  /** Appli passée derrière : session en pause, son coupé, profil sauvegardé ; au retour, le son
+   * revient (sauf en pause, où il reste coupé jusqu'à la reprise). */
+  veille(active: boolean): void {
+    if (active) {
+      if (this.phase === 'play') this.togglePause();
+      this.audio.suspend(true);
+      this.save();
+    } else if (this.phase !== 'paused') this.audio.suspend(false);
   }
 
   private showPause(): void {

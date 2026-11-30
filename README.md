@@ -26,6 +26,21 @@ Tu as deux minutes par session pour enchaîner les figures sur six spots de Port
 
 Mode gaucher et aide à la réception dans les réglages.
 
+## Appli Android
+
+L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevride/releases/latest/download/kevride.apk> (l'ouvrir, puis autoriser l'installation).
+
+- Plein écran, toujours en paysage, écran toujours allumé, icône et écran de démarrage tirés du jeu lui-même (le rider en plein saut sur les toits de Port-Cobalt).
+- Bouton retour :
+  - en session, il met en pause ; en pause, il fait repartir ;
+  - pendant le compte à rebours, il ramène aux spots ;
+  - chaque écran remonte comme sa flèche « ← » : briefing et bilan vers les spots, le reste vers le titre ;
+  - au titre, il quitte l'appli.
+- Quand l'appli passe derrière, la session se met en pause, le son se coupe et le profil est sauvegardé.
+- Tout est embarqué : l'appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l'APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : bouton SAUT, joystick, bouton retour, arrière-plan, rotation) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Technique
 
 - Vite + TypeScript strict, aucune dépendance de jeu (seulement deux polices).
