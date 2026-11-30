@@ -121,6 +121,10 @@ export async function launch(apk) {
   // L'émulateur logiciel de la CI est si lent que l'écran d'accueil d'Android finit parfois
   // en « Application ne répond pas » : la fenêtre d'alerte vole alors le focus et les touches.
   await sh('settings put global hide_error_dialogs 1');
+  // Réseau coupé : KEVRIDE joue entièrement hors ligne. Connectés, les services Google de
+  // l'image se mettent à jour pendant le parcours (lmkd relancé, Play Services tués en premier
+  // plan) et Android tue l'appli avec eux (« app died, no saved state »), sans lien avec le jeu.
+  await sh('svc wifi disable; svc data disable');
   // Laisse l'écran d'accueil d'Android finir de démarrer avant d'ouvrir l'appli.
   await sh('input keyevent KEYCODE_HOME');
   await sleep(4000);
