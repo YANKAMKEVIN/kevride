@@ -97,8 +97,10 @@ export class Renderer {
     const vy = (cam.y - 1.2) * cam.ppm;
     const painted = artImage(spot.id);
     if (painted) {
-      const ih = h * 0.92;
-      const iw = (painted.naturalWidth / painted.naturalHeight) * ih;
+      // Couvre toujours la largeur (écrans très larges) avec une marge pour la parallaxe.
+      const ratio = painted.naturalWidth / painted.naturalHeight;
+      const ih = Math.max(h * 0.92, (w * 1.12) / ratio);
+      const iw = ratio * ih;
       const ox = -prog * Math.max(0, iw - w);
       c.drawImage(painted, ox, h * 0.0 + vy * 0.06, iw, ih);
     } else if (this.backdrop) {
