@@ -138,5 +138,10 @@ try {
   if (!check(!(await inForeground()), "retour depuis le titre : l'appli se ferme")) await diag('retour au titre');
 } catch (e) {
   error = e;
+  // Page de la WebView disparue : on garde la trace d'Android (plantage du moteur de rendu ?).
+  if (/closed/.test(String(e))) {
+    await diag('page de la WebView fermée').catch(() => {});
+    console.log((await sh('logcat -d -v time').catch(() => '')).split('\n').filter((l) => /chromium|WebView|cr_|renderer|Renderer|lowmem|lmkd|kill|crash|Crash|SIGSEGV|signal 11|OOM|oom/i.test(l)).slice(-40).map((l) => '      | ' + l.trim()).join('\n'));
+  }
 }
 await finish(error);
