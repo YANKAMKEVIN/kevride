@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : source de l'icône = une capture du jeu lui-même (le rider en plein saut sur les toits de Port-Cobalt au crépuscule, mobile/source-icone.png). appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "mobile/source-icone.png",
+    "backgroundCrop": { "left": 900, "top": 300, "width": 600, "height": 600 },
+    "color": "#1d2b4f"
+  }
+}

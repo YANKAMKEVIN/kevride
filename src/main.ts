@@ -4,6 +4,7 @@ import '@fontsource/rubik/600.css';
 import '@fontsource/rubik/800.css';
 import './ui/styles.css';
 import { App } from './game/app';
+import { initNatif } from './native/natif';
 
 const canvas = document.getElementById('scene') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLElement;
@@ -35,3 +36,6 @@ window.__kevride = {
     completed: app.profile.completed.length,
   }),
 };
+
+// Appli Android : bouton retour et mise en arrière-plan (sans effet dans le navigateur).
+initNatif(app);
