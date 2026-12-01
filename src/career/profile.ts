@@ -25,6 +25,8 @@ export interface Profile {
   /** Figures déjà plaquées au moins une fois (carnet). */
   trickBook: string[];
   seenTutorial: boolean;
+  /** Premier geste guidé fait (la main fantôme ne revient plus). */
+  firstMove: boolean;
 }
 
 export function newProfile(): Profile {
@@ -40,6 +42,7 @@ export function newProfile(): Profile {
     totals: { sessions: 0, bails: 0, combos: 0, bestCombo: 0, playTime: 0, tags: 0 },
     trickBook: [],
     seenTutorial: false,
+    firstMove: false,
   };
 }
 
@@ -53,6 +56,18 @@ export function spotStars(p: Profile, spot: Spot): number {
 
 export function isUnlocked(p: Profile, spot: Spot): boolean {
   return starCount(p) >= spot.unlock;
+}
+
+/** Le spot que l'accueil propose : le premier jamais ridé, sinon le plus avancé qui a encore
+ * des objectifs, sinon le dernier ouvert. */
+export function nextSpot(p: Profile): Spot {
+  const open = SPOTS.filter((s) => isUnlocked(p, s));
+  return open.find((s) => !p.best[s.id]) ?? [...open].reverse().find((s) => s.objectives.some((o) => !p.completed.includes(o.id))) ?? open[open.length - 1]!;
+}
+
+/** Un joueur tout neuf : ni session jouée ni premier geste fait. */
+export function isNewPlayer(p: Profile): boolean {
+  return p.totals.sessions === 0 && !p.firstMove;
 }
 
 export interface Rewards {
@@ -163,6 +178,8 @@ export function sanitize(p: Profile): Profile {
   boardById(out.board);
   out.best = { ...(out.best ?? {}) };
   out.upgrades = { ...(out.upgrades ?? {}) };
+  out.firstMove = out.firstMove === true;
+  out.seenTutorial = out.seenTutorial === true;
   out.trickBook = Array.isArray(out.trickBook) ? out.trickBook.filter((x) => typeof x === 'string') : [];
   return out;
 }

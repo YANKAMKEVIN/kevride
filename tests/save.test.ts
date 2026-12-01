@@ -35,6 +35,20 @@ describe('sauvegarde versionnée', () => {
     expect(p.totals.sessions).toBe(0);
     expect(() => migrate({}, 0)).toThrow();
   });
+  it('migre une sauvegarde v2 : premier geste acquis pour qui a déjà ridé', () => {
+    const enc = (d: object): string => {
+      const data = JSON.stringify(d);
+      return JSON.stringify({ v: 2, sum: checksum(data), at: 0, data });
+    };
+    const v2: Partial<ReturnType<typeof newProfile>> = newProfile();
+    delete v2.firstMove;
+    const veteran = decode(enc({ ...v2, totals: { ...v2.totals!, sessions: 4 } }))!;
+    expect(veteran.firstMove).toBe(true);
+    const fresh = decode(enc(v2))!;
+    expect(fresh.firstMove).toBe(false);
+    expect(SAVE_VERSION).toBe(3);
+    expect(migrate({ totals: { sessions: 0 }, seenTutorial: true }, 2).firstMove).toBe(true);
+  });
   it('restaure la copie de secours si la principale est corrompue', () => {
     const kv = memoryStorage();
     const store = new SaveStore(kv);

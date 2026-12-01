@@ -7,7 +7,7 @@ import { newProfile, sanitize, type Profile } from '../career/profile';
  * - migrations successives des anciennes versions ;
  * - repli en mémoire si le stockage est indisponible (navigation privée).
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 const KEY = 'kevride.profil';
 const BACKUP = 'kevride.profil.secours';
 const SETTINGS_KEY = 'kevride.reglages';
@@ -55,6 +55,12 @@ const MIGRATIONS: Record<number, (d: Raw) => Raw> = {
   1: (d) => {
     const { pieces, ...rest } = d as Raw & { pieces?: number };
     return { ...rest, cash: typeof pieces === 'number' ? pieces : (rest.cash ?? 0), boards: ['brique'], board: 'brique', trickBook: [] };
+  },
+  // v2 : pas de drapeau du premier geste guidé ; un joueur qui a déjà ridé sait sauter.
+  2: (d) => {
+    const totals = d.totals as { sessions?: unknown } | undefined;
+    const played = typeof totals?.sessions === 'number' && totals.sessions > 0;
+    return { ...d, firstMove: played || d.seenTutorial === true };
   },
 };
 
