@@ -6,20 +6,22 @@ import { artUrl } from '../render/art';
 import { clock, fmt, h, starsHtml } from './dom';
 import { renderSettings, renderTricks } from './extras';
 import { riderPreview } from './preview';
+import { renderResults } from './results';
 import { renderShop } from './shop';
+import { renderTitle } from './title';
 
 export type ScreenName = 'title' | 'spots' | 'brief' | 'play' | 'results' | 'shop' | 'tricks' | 'settings';
 
 export function renderScreen(name: ScreenName, app: App): HTMLElement {
   switch (name) {
     case 'title':
-      return title(app);
+      return renderTitle(app);
     case 'spots':
       return spots(app);
     case 'brief':
       return brief(app);
     case 'results':
-      return results(app);
+      return app.lastResult ? renderResults(app, app.lastResult) : renderTitle(app);
     case 'shop':
       return renderShop(app);
     case 'tricks':
@@ -38,28 +40,6 @@ export function topbar(app: App, title: string, back: () => void): HTMLElement {
     h('button', { class: 'btn small back', 'data-testid': 'back', 'aria-label': 'Retour', onclick: () => (app.audio.click(), back()) }, '←'),
     h('h2', {}, title),
     h('div', { class: 'chips' }, h('div', { class: 'chip', html: `★ <b>${starCount(app.profile)}</b>/${TOTAL_STARS}` }), h('div', { class: 'chip', 'data-testid': 'cash', html: `● <b>${fmt(app.profile.cash)}</b>` })),
-  );
-}
-
-function title(app: App): HTMLElement {
-  const art = artUrl('titre');
-  const btn = (label: string, id: string, cls: string, go: () => void): HTMLElement =>
-    h('button', { class: `btn ${cls}`, 'data-testid': id, onclick: () => (app.audio.unlock(), app.audio.click(), go()) }, label);
-  return h(
-    'div',
-    { class: 'screen title-screen' },
-    art ? h('div', { class: 'title-art', style: `background-image:url('${art}')` }) : null,
-    h('h1', { class: 'logo', html: 'KEV<span>RIDE</span>' }),
-    h('div', { class: 'tagline' }, 'Les spots de Port-Cobalt'),
-    h(
-      'div',
-      { class: 'menu' },
-      btn('Rider', 'play', 'primary', () => app.go('spots')),
-      btn('La Bande', 'shop', 'teal', () => app.go('shop')),
-      btn('Carnet de figures', 'tricks', '', () => app.go('tricks')),
-      btn('Réglages', 'settings', 'ghost', () => app.go('settings')),
-    ),
-    h('div', { class: 'title-foot', html: `★ ${starCount(app.profile)}/${TOTAL_STARS} &nbsp;·&nbsp; ● ${fmt(app.profile.cash)} pièces` }),
   );
 }
 
@@ -105,7 +85,7 @@ function spots(app: App): HTMLElement {
   return h('div', { class: 'screen dim' }, topbar(app, 'Les spots', () => app.go('title')), h('div', { class: 'wrap' }, grid));
 }
 
-function objectiveList(spot: Spot, done: (id: string) => boolean, fresh: string[] = []): HTMLElement {
+export function objectiveList(spot: Spot, done: (id: string) => boolean, fresh: string[] = []): HTMLElement {
   return h(
     'ul',
     { class: 'objs' },
@@ -169,51 +149,6 @@ function brief(app: App): HTMLElement {
           },
           "C'est parti !",
         ),
-      ),
-    ),
-  );
-}
-
-function results(app: App): HTMLElement {
-  const r = app.lastResult;
-  if (!r) return title(app);
-  const s = r.session;
-  const st = s.stats;
-  const rw = r.rewards;
-  const p = app.profile;
-  const badges: HTMLElement[] = [];
-  if (rw.newBest) badges.push(h('span', { class: 'badge' }, 'Nouveau record !'));
-  for (const id of rw.unlockedSpots) badges.push(h('span', { class: 'badge', style: 'background:var(--teal)' }, `Spot débloqué : ${spotById(id).name}`));
-  if (rw.newTricks.length) badges.push(h('span', { class: 'badge', style: 'background:var(--cream)' }, `${rw.newTricks.length} figure(s) au carnet`));
-  const stat = (v: string, label: string): HTMLElement => h('div', { class: 'stat' }, h('b', {}, v), h('span', {}, label));
-  return h(
-    'div',
-    { class: 'screen dim', 'data-testid': 'results' },
-    topbar(app, 'Fin de session', () => app.go('spots')),
-    h(
-      'div',
-      { class: 'wrap', style: 'text-align:center' },
-      h('div', { style: 'font-weight:800;letter-spacing:2px;opacity:.8' }, s.spot.name.toUpperCase()),
-      h('div', { class: 'big-score', 'data-testid': 'final-score' }, fmt(s.score)),
-      h('div', {}, ...badges),
-      h(
-        'div',
-        { class: 'result-grid' },
-        stat(fmt(st.bestCombo), 'MEILLEUR COMBO'),
-        stat(String(st.combos), 'COMBOS'),
-        stat(`${st.longestGrind.toFixed(1)} m`, 'PLUS LONG GRIND'),
-        stat(`${st.maxSpin}°`, 'ROTATION MAX'),
-        stat(`${s.tags.size}/${s.terrain.tags.length}`, 'BOMBES'),
-        stat(String(st.bails), 'CHUTES'),
-      ),
-      h('div', { class: 'panel', style: 'text-align:left' }, h('h3', {}, `Objectifs · ${spotStars(p, s.spot)}/5 ★`), objectiveList(s.spot, (id) => p.completed.includes(id), rw.newObjectives)),
-      h('p', { style: 'font-weight:800;font-size:18px', 'data-testid': 'earned' }, `+${fmt(rw.cash)} pièces`, h('span', { style: 'opacity:.7;font-weight:600;font-size:14px' }, `  (score ${fmt(rw.scoreCash)} + objectifs ${fmt(rw.objectiveCash)})`)),
-      h(
-        'div',
-        { class: 'actions', style: 'justify-content:center' },
-        h('button', { class: 'btn primary', 'data-testid': 'again', onclick: () => app.play(s.spot.id) }, 'Rejouer'),
-        h('button', { class: 'btn teal', 'data-testid': 'to-shop', onclick: () => app.go('shop') }, 'La Bande'),
-        h('button', { class: 'btn', 'data-testid': 'to-spots', onclick: () => app.go('spots') }, 'Spots'),
       ),
     ),
   );
