@@ -6,10 +6,12 @@ import { mountTouch } from '../input/touch';
 import type { ActionRetour } from '../native/retour';
 import { Renderer } from '../render/renderer';
 import { SaveStore, browserStorage, type Settings } from '../save/save';
+import { GuideLayer } from '../ui/guide';
 import { Hud } from '../ui/hud';
 import { h } from '../ui/dom';
 import { renderScreen, type ScreenName } from '../ui/screens';
 import { Bot } from './bot';
+import { guideStep, isFirstMove, type GuideState } from './guide';
 import { spotById, type Spot } from './levels';
 import { Session } from './session';
 import { DT } from './skater';
@@ -18,6 +20,8 @@ import { NO_INPUT, type Input } from './types';
 export interface LastResult {
   session: Session;
   rewards: Rewards;
+  /** Record du spot avant la session (0 s'il n'y en avait pas). */
+  prevBest: number;
 }
 
 type Phase = 'menu' | 'attract' | 'countdown' | 'play' | 'paused';
@@ -48,6 +52,9 @@ export class App {
   private time = 0;
   private unmountTouch: (() => void) | null = null;
   private overlay: HTMLElement | null = null;
+  /** Main fantôme du premier geste (première session seulement). */
+  private guide: GuideLayer | null = null;
+  private readonly guideState: GuideState = { done: true, phase: 'menu', mode: 'ground', bot: false };
 
   constructor(canvas: HTMLCanvasElement, ui: HTMLElement) {
     this.ui = ui;
@@ -107,6 +114,7 @@ export class App {
     this.closeOverlay();
     this.ui.replaceChildren();
     if (name !== 'play') {
+      this.dropGuide();
       this.unmountTouch?.();
       this.unmountTouch = null;
       this.hud = null;
@@ -158,6 +166,8 @@ export class App {
     this.hud = new Hud(this.ui, spot, () => this.togglePause(), this.settings.showFps);
     this.unmountTouch?.();
     this.unmountTouch = mountTouch(this.ui, this.controls.touch, () => this.settings.vibration);
+    this.dropGuide();
+    if (!this.profile.firstMove) this.guide = new GuideLayer(this.ui, () => document.body.classList.contains('touchmode'));
     this.controls.clear();
     this.phase = 'countdown';
     this.countdown = this.speed > 1 ? 0.05 : 2.4;
@@ -219,6 +229,19 @@ export class App {
     this.ui.append(this.overlay);
   }
 
+  private dropGuide(): void {
+    this.guide?.remove();
+    this.guide = null;
+  }
+
+  /** Premier ollie en session : la main s'efface et ne reviendra plus. */
+  private firstMoveDone(): void {
+    if (this.profile.firstMove) return;
+    this.profile.firstMove = true;
+    this.save();
+    this.dropGuide();
+  }
+
   private closeOverlay(): void {
     this.overlay?.remove();
     this.overlay = null;
@@ -226,9 +249,10 @@ export class App {
 
   private finishSession(): void {
     const s = this.session!;
+    const prevBest = this.profile.best[s.spot.id] ?? 0;
     const rewards = applySession(this.profile, s);
     this.save();
-    this.lastResult = { session: s, rewards };
+    this.lastResult = { session: s, rewards, prevBest };
     this.audio.stopMusic();
     this.phase = 'menu';
     this.go('results');
@@ -274,6 +298,14 @@ export class App {
     }
     this.renderer.draw(s, this.spot!, rider, board, dt, this.time);
     if (this.hud && this.phase !== 'attract') this.hud.update(s, dt);
+    if (this.guide) {
+      const g = this.guideState;
+      g.done = this.profile.firstMove;
+      g.phase = this.phase;
+      g.mode = s.skater.mode;
+      g.bot = this.botMode;
+      this.guide.update(guideStep(g));
+    }
   }
 
   private consumeEvents(s: Session): void {
@@ -282,6 +314,7 @@ export class App {
     const sk = s.skater;
     if (this.phase === 'play') {
       for (const e of ev) {
+        if (isFirstMove(e, this.phase)) this.firstMoveDone();
         if (e.t === 'ollie') a.pop(e.power);
         else if (e.t === 'land') a.land(e.impact);
         else if (e.t === 'bail') {
