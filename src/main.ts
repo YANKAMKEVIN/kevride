@@ -3,6 +3,7 @@ import '@fontsource/rubik/400.css';
 import '@fontsource/rubik/600.css';
 import '@fontsource/rubik/800.css';
 import './ui/styles.css';
+import './ui/grille.css';
 import { App } from './game/app';
 import { initNatif } from './native/natif';
 

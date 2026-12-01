@@ -11,7 +11,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 
 const OUT = 'e2e/out';
 mkdirSync(OUT, { recursive: true });
-const PORT = 4183;
+const PORT = Number(process.env.E2E_PORT ?? 4183);
 const BASE = process.env.BASE_URL ?? `http://localhost:${PORT}/`;
 const LOCAL_CHROMIUM = '/opt/pw-browsers/chromium';
 let server = null;
