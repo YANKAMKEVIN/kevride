@@ -23,7 +23,8 @@ export function fmt(n: number): string {
 
 export function starsHtml(n: number, max = 5): string {
   let s = '';
-  for (let i = 0; i < max; i++) s += i < n ? '★' : '<span class="off">★</span>';
+  // Étoile pleine ou creuse : la forme dit l'état, pas seulement la couleur.
+  for (let i = 0; i < max; i++) s += i < n ? '★' : '<span class="off">☆</span>';
   return s;
 }
 
