@@ -13,6 +13,14 @@ Tu as deux minutes par session pour enchaîner les figures sur six spots de Port
 - **Carrière :** 4 riders, 6 planches, 4 stats à entraîner, carnet de figures, records par spot.
 - **Sauvegarde :** automatique, versionnée, avec copie de secours, export et import dans les réglages.
 
+## Premier lancement et accueil (version 1.3)
+
+- **Un seul gros bouton sous le pouce** (centré à 75 % de la hauteur, 320 × 64 px) : « Jouer » pour un nouveau joueur, puis « Spot N » (le spot qui attend). Spots, La Bande, Carnet et Réglages passent en boutons discrets.
+- **Un toucher pour rider** : un nouveau joueur part directement sur le Quai des Mouettes. Ensuite, deux touchers (briefing puis « C'est parti ! »).
+- **Premier geste guidé** : une main fantôme appuie sur SAUT (Espace au clavier), le bouton est éclairé et le reste assombri. Elle laisse passer le doigt et disparaît pour toujours au premier ollie (drapeau `firstMove` dans la sauvegarde v3).
+- **Bilan** : 8 titres de victoire qui varient, une phrase qui nomme la performance, des éléments qui arrivent toutes les 0,3 s (sans délai en mouvement réduit) et la prochaine récompense en dernier. Sans étoile, le bilan est court, dit ce qui a manqué et « Rejouer » reste sous le pouce.
+- **Lisibilité** : texte d'encre sur le corail (6,1:1), tous les textes à 4,5:1 au moins, étoiles pleines ★ ou creuses ☆ (la forme dit l'état, pas seulement la couleur), toutes les cibles à 44 px au moins.
+
 ## Commandes
 
 | Action | Clavier | Tactile |
@@ -67,10 +75,14 @@ open ios/App/App.xcodeproj
 
 ```bash
 npm ci
-npm test        # 109 tests : physique, figures, combos, terrain, sauvegarde, carrière,
-                # faisabilité prouvée des 30 objectifs, carrière complète simulée
+npm test        # physique, figures, combos, terrain, sauvegarde et migrations, carrière,
+                # faisabilité prouvée des 30 objectifs, carrière complète simulée,
+                # premier geste guidé, bilan, palette (contrastes et daltonisme)
 npm run build
-npm run e2e     # parcours complet dans Chromium, bureau puis téléphone tactile
+npm run e2e     # parcours complet dans Chromium, bureau puis téléphone tactile,
+                # puis la grille top 10 (e2e/grille.mjs) : bouton d'accueil, touchers avant
+                # de jouer, premier geste en moins de 10 s, main, contrastes, cibles de 44 px
+                # (E2E_PORT=5xxx pour changer de port)
 npm run ci      # tout d'un coup
 ```
 
