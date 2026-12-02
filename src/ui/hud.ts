@@ -1,6 +1,7 @@
 import type { Spot } from '../game/levels';
 import type { Session } from '../game/session';
 import { clock, fmt, h } from './dom';
+import { gradeFor, rollDuration, rollScore, stampMs, stampPoints } from './stamp';
 
 /** Affichage tête haute : score, chrono, combo en cours, jauge spéciale, messages. */
 export class Hud {
@@ -20,6 +21,13 @@ export class Hud {
   private cache: Record<string, string> = {};
   private fpsAcc = 0;
   private fpsN = 0;
+  private stampEl: HTMLElement;
+  private stampTimer = 0;
+  /** Défilement du score : valeur de départ, d'arrivée, temps écoulé, durée. */
+  private roll = { from: 0, to: 0, t: 0, dur: 0 };
+  private lastMult = 1;
+  /** Tampons affichés depuis le début (diagnostic des tests). */
+  stamps: string[] = [];
 
   constructor(parent: HTMLElement, spot: Spot, onPause: () => void, showFps: boolean) {
     this.score = h('div', { class: 'hud-score', 'data-testid': 'score' }, '0');
@@ -33,6 +41,7 @@ export class Hud {
     this.feed = h('div', { class: 'feed' });
     this.cd = h('div', { class: 'countdown' });
     this.fps = showFps ? h('div', { class: 'fps' }) : null;
+    this.stampEl = h('div', { class: 'stamp', 'data-testid': 'stamp', 'aria-live': 'polite' });
     this.root = h(
       'div',
       { class: 'hud', 'data-testid': 'hud' },
@@ -46,6 +55,7 @@ export class Hud {
       this.combo,
       this.feed,
       this.cd,
+      this.stampEl,
       h('button', { class: 'pause-btn', 'data-testid': 'pause-btn', 'aria-label': 'Pause', onclick: onPause }, 'II'),
       this.fps,
     );
@@ -59,6 +69,22 @@ export class Hud {
     else el.textContent = text;
   }
 
+  /** Grand tampon au centre : combo encaissé (avec palier) ou gamelle. Renvoie le palier (0 sans tampon). */
+  stamp(points: number, bail = false): number {
+    const g = bail ? (points > 0 ? { word: 'GAMELLE !', tier: 0 } : null) : gradeFor(points);
+    if (!g) return 0;
+    const el = this.stampEl;
+    el.className = `stamp on ${bail ? 'bail' : `t${g.tier}`}`;
+    el.replaceChildren(h('b', {}, g.word), h('span', {}, stampPoints(points, bail)));
+    // Relance l'animation même si un tampon est déjà affiché.
+    void el.offsetWidth;
+    el.classList.add('go');
+    this.stamps.push(g.word);
+    clearTimeout(this.stampTimer);
+    this.stampTimer = window.setTimeout(() => el.classList.remove('on', 'go'), stampMs(g.tier));
+    return g.tier;
+  }
+
   countdown(t: number): void {
     const n = Math.ceil(t);
     this.set(this.cd, 'cd', t > 0 ? (n > 1 ? String(n - 1) : 'RIDE !') : '');
@@ -66,7 +92,23 @@ export class Hud {
 
   update(s: Session, dt: number): void {
     const sk = s.skater;
-    this.set(this.score, 'score', fmt(s.score));
+    // Le score défile jusqu'à sa nouvelle valeur, et la boîte rebondit.
+    const r = this.roll;
+    if (s.score !== r.to) {
+      const shown = rollScore(r.from, r.to, r.t, r.dur);
+      r.from = shown;
+      r.to = s.score;
+      r.t = 0;
+      r.dur = rollDuration(s.score - shown);
+      if (s.score > shown) {
+        const box = this.score.parentElement;
+        box?.classList.remove('bump');
+        void box?.offsetWidth;
+        box?.classList.add('bump');
+      }
+    }
+    r.t += dt;
+    this.set(this.score, 'score', fmt(rollScore(r.from, r.to, r.t, r.dur)));
     this.set(this.time, 'time', s.overtime ? 'FIN !' : clock(s.remaining));
     this.time.classList.toggle('hurry', s.remaining <= 10);
     this.set(this.tags, 'tags', `🎨 ${s.tags.size}/${s.terrain.tags.length}`);
@@ -80,8 +122,14 @@ export class Hud {
       this.combo.style.opacity = '1';
       this.set(this.comboNames, 'cn', c.label(5));
       this.set(this.comboPts, 'cp', `${fmt(c.base)} <small>× ${c.multiplier}</small>`, true);
+      if (c.multiplier > this.lastMult) {
+        const m = this.comboPts.querySelector('small');
+        m?.classList.add('pop');
+      }
+      this.lastMult = c.multiplier;
     } else {
       this.combo.style.opacity = '0';
+      this.lastMult = 1;
     }
     for (const f of s.feed) {
       if (this.seen.has(f)) continue;

@@ -35,6 +35,7 @@ window.__kevride = {
     mode: app.session?.skater.mode ?? '',
     cash: app.profile.cash,
     completed: app.profile.completed.length,
+    stamps: app.stampLog.slice(),
   }),
 };
 
