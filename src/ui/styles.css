@@ -987,11 +987,136 @@ textarea {
     padding: 4px 10px;
   }
   .pause-btn {
-    top: calc(44px + var(--safe-t));
-    width: 36px;
-    height: 36px;
+    top: calc(8px + var(--safe-t));
+    width: 44px;
+    height: 44px;
   }
   .special {
     height: 10px;
+  }
+}
+
+/* ---------- le combo qui claque ---------- */
+.stamp {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+.stamp.on {
+  display: flex;
+}
+.stamp b {
+  font-family: var(--display);
+  font-size: clamp(34px, 7.5vw, 72px);
+  line-height: 1;
+  color: var(--cream);
+  letter-spacing: 1px;
+  text-shadow:
+    3px 3px 0 var(--ink),
+    6px 6px 0 var(--coral);
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+.stamp span {
+  font-family: var(--display);
+  font-size: clamp(22px, 4.2vw, 40px);
+  color: var(--saffron);
+  text-shadow: 3px 3px 0 var(--ink);
+}
+.stamp.t3 b,
+.stamp.t4 b {
+  color: var(--saffron);
+  text-shadow:
+    3px 3px 0 var(--ink),
+    7px 7px 0 var(--coral),
+    11px 11px 0 var(--teal);
+}
+.stamp.t5 b {
+  color: #fff;
+  background: linear-gradient(90deg, var(--saffron), #fff, var(--teal), var(--saffron));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shine 1.2s linear infinite;
+}
+.stamp.bail b {
+  color: var(--rose);
+  text-shadow:
+    3px 3px 0 var(--ink),
+    6px 6px 0 rgba(0, 0, 0, 0.35);
+}
+.stamp.bail span {
+  color: var(--cream);
+  text-decoration: line-through 3px var(--rose);
+  opacity: 0.85;
+}
+.stamp.go {
+  animation: stamp-in 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) both, stamp-out 0.3s ease-in forwards;
+  animation-delay: 0s, calc(var(--stamp-ms, 900ms) - 300ms);
+}
+.stamp.go.t3 { --stamp-ms: 1260ms; }
+.stamp.go.t4 { --stamp-ms: 1380ms; }
+.stamp.go.t5 { --stamp-ms: 1500ms; }
+.stamp.go.t1 { --stamp-ms: 1020ms; }
+.stamp.go.t2 { --stamp-ms: 1140ms; }
+.stamp.go.bail { animation-name: bail-in, stamp-out; }
+@keyframes stamp-in {
+  0% { opacity: 0; transform: scale(2.4) rotate(-8deg); }
+  60% { opacity: 1; transform: scale(0.92) rotate(-3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-4deg); }
+}
+@keyframes bail-in {
+  0% { opacity: 0; transform: translateX(0) rotate(0); }
+  20% { opacity: 1; transform: translateX(-10px) rotate(-3deg); }
+  40% { transform: translateX(9px) rotate(3deg); }
+  60% { transform: translateX(-6px) rotate(-2deg); }
+  80% { transform: translateX(3px) rotate(1deg); }
+  100% { opacity: 1; transform: translateX(0) rotate(-2deg); }
+}
+@keyframes stamp-out {
+  to { opacity: 0; transform: scale(0.85) rotate(-4deg) translateY(-14px); }
+}
+.hud-box.bump {
+  animation: score-bump 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hud-box.bump .hud-score {
+  color: var(--saffron);
+  transition: color 0.6s;
+}
+@keyframes score-bump {
+  40% { transform: scale(1.14); border-color: var(--saffron); }
+  100% { transform: scale(1); }
+}
+.combo .pts small.pop {
+  display: inline-block;
+  animation: mult-pop 0.32s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+@keyframes mult-pop {
+  0% { transform: scale(1.9); color: #fff; }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp.go,
+  .hud-box.bump,
+  .combo .pts small.pop {
+    animation-duration: 0.01ms !important;
+  }
+  .stamp.go { animation: stamp-out 0.2s ease-in forwards; animation-delay: calc(var(--stamp-ms, 900ms) - 200ms); }
+}
+@media (max-height: 500px) {
+  /* Téléphone en paysage : le bouton pause passe à droite de la ligne du haut (44 px), sans chevaucher la jauge. */
+  .hud-right {
+    margin-right: 52px;
+  }
+  .stamp {
+    top: 42%;
   }
 }

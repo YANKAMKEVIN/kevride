@@ -6,6 +6,8 @@ export class Camera {
   y = 0;
   zoom = 1;
   shake = 0;
+  /** Coup de zoom (fraction) qui retombe tout seul : combo encaissé. */
+  punch = 0;
   private lead = 0;
   /** Pixels par mètre (avant zoom), calculé au redimensionnement. */
   basePpm = 40;
@@ -20,7 +22,7 @@ export class Camera {
   }
 
   get ppm(): number {
-    return this.basePpm * this.zoom;
+    return this.basePpm * this.zoom * (1 + this.punch);
   }
 
   snap(x: number, y: number): void {
@@ -40,6 +42,7 @@ export class Camera {
     const wantZoom = clamp(1 - Math.max(0, height - 2.5) * 0.06, 0.78, 1);
     this.zoom = lerp(this.zoom, wantZoom, 1 - Math.exp(-dt * 2));
     this.shake = Math.max(0, this.shake - dt * 2.5);
+    this.punch = this.punch < 0.002 ? 0 : this.punch * Math.exp(-dt * 7);
   }
 
   sx(wx: number): number {

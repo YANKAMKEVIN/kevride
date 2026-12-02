@@ -199,6 +199,20 @@ async function mobile(browser) {
   await page.evaluate(() => window.__kevride.setBot(true));
   await page.waitForTimeout(4000);
   await shot(page, '13_mobile_session');
+  // Le combo qui claque : un tampon frappe l'écran quand le bot encaisse un combo.
+  const stamped = await page.waitForSelector('[data-testid=stamp].on:not(.bail)', { timeout: 20000 }).then(() => true).catch(() => false);
+  check(stamped, 'aucun tampon de combo pendant la session');
+  await page.waitForTimeout(260);
+  await shot(page, '13b_mobile_tampon');
+  const words = (await state(page)).stamps;
+  check(words.length > 0 && words.every((w) => / !$/.test(w)), `tampons : ${words.join(', ')}`);
+  log(`tampons : ${words.join(', ')}`);
+  // La jauge du spécial et le bouton pause ne se chevauchent pas, et la pause fait 44 px.
+  const pb = await page.locator('[data-testid=pause-btn]').boundingBox();
+  const gb = await page.locator('.special').boundingBox();
+  const overlap = pb && gb && pb.x < gb.x + gb.width && gb.x < pb.x + pb.width && pb.y < gb.y + gb.height && gb.y < pb.y + pb.height;
+  check(!overlap, 'le bouton pause chevauche la jauge du spécial');
+  check(pb && pb.width >= 44 && pb.height >= 44, `bouton pause trop petit (${pb?.width} px)`);
   await page.locator('[data-testid=pause-btn]').tap();
   await page.waitForSelector('[data-testid=pause]');
   await page.locator('[data-testid=quit]').tap();

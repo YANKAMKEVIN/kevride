@@ -1,4 +1,5 @@
 import { Audio } from '../audio/audio';
+import { BAIL_VIBE, punchFor, vibeFor } from '../ui/stamp';
 import { applySession, type Profile, type Rewards } from '../career/profile';
 import { boardById, computeStats, riderById } from '../career/riders';
 import { Controls } from '../input/controls';
@@ -46,6 +47,10 @@ export class App {
   speed = 1;
   private bot = new Bot();
   private hud: Hud | null = null;
+  /** Tampons affichés pendant la session en cours (tests de bout en bout). */
+  get stampLog(): string[] {
+    return this.hud?.stamps ?? [];
+  }
   private acc = 0;
   private last = 0;
   private countdown = 0;
@@ -308,6 +313,12 @@ export class App {
     }
   }
 
+  private readonly reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  private buzz(pattern: number[]): void {
+    if (pattern.length && this.settings.vibration && typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(pattern);
+  }
+
   private consumeEvents(s: Session): void {
     const ev = s.out.splice(0);
     const a = this.audio;
@@ -319,8 +330,16 @@ export class App {
         else if (e.t === 'land') a.land(e.impact);
         else if (e.t === 'bail') {
           a.bail();
-          if (this.settings.vibration && navigator.vibrate) navigator.vibrate(60);
-        } else if (e.t === 'bank' && e.points > 0) a.bank(e.points);
+          this.hud?.stamp(e.lost, true);
+          this.buzz(BAIL_VIBE);
+        } else if (e.t === 'bank' && e.points > 0) {
+          a.bank(e.points);
+          const tier = this.hud?.stamp(e.points) ?? 0;
+          if (tier > 0) {
+            this.buzz(vibeFor(tier));
+            if (!this.reducedMotion) this.renderer.cam.punch = Math.max(this.renderer.cam.punch, punchFor(tier));
+          }
+        }
         else if (e.t === 'trick') {
           if (e.name === '__tag__') a.tag();
           else a.trick();

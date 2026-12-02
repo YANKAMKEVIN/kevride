@@ -21,6 +21,16 @@ Tu as deux minutes par session pour enchaîner les figures sur six spots de Port
 - **Bilan** : 8 titres de victoire qui varient, une phrase qui nomme la performance, des éléments qui arrivent toutes les 0,3 s (sans délai en mouvement réduit) et la prochaine récompense en dernier. Sans étoile, le bilan est court, dit ce qui a manqué et « Rejouer » reste sous le pouce.
 - **Lisibilité** : texte d'encre sur le corail (6,1:1), tous les textes à 4,5:1 au moins, étoiles pleines ★ ou creuses ☆ (la forme dit l'état, pas seulement la couleur), toutes les cibles à 44 px au moins.
 
+## Le combo qui claque (version 1.4)
+
+- **Tampon de combo** : quand un combo est encaissé, un grand mot frappe l'écran avec ses points, selon cinq paliers : « PROPRE ! » dès 300 points, « SOLIDE ! », « ÉNORME ! », « DINGUE ! » et « LÉGENDAIRE ! » à partir de 15 000. Plus le palier est haut, plus le tampon est chargé et reste longtemps.
+- **Gamelle** : son propre tampon, qui tremble, avec les points perdus barrés.
+- **Score qui défile** jusqu'à sa nouvelle valeur (0,35 à 0,9 s selon le gain). La boîte rebondit, et le multiplicateur du combo saute à chaque hausse.
+- **Sensations** : coup de zoom de la caméra et motif de vibration gradués selon le palier, et un motif sec pour la gamelle. En mouvement réduit, ni zoom ni rebond.
+- **Téléphone en paysage** : le bouton pause (désormais 44 px) passe dans la ligne du haut et ne chevauche plus la jauge du spécial.
+
+Le code : `src/ui/stamp.ts` (module pur), `src/ui/hud.ts`, `src/render/camera.ts` (`punch`). Les contrôles : `tests/stamp.test.ts` et le parcours mobile de `e2e/playthrough.mjs` (tampon vu, pause sans chevauchement).
+
 ## Commandes
 
 | Action | Clavier | Tactile |
