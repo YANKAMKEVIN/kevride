@@ -19,7 +19,7 @@ export interface Rider {
   base: Record<StatKey, number>;
   airSpecial: string;
   grindSpecial: string;
-  colors: { hoodie: string; pants: string; skin: string; hair: string; cap: string; shoes: string };
+  colors: { hoodie: string; pants: string; skin: string; hair: string; cap: string; shoes: string; socks: string; sole: string; accent: string };
 }
 
 export const RIDERS: Rider[] = [
@@ -31,7 +31,7 @@ export const RIDERS: Rider[] = [
     base: { pop: 3, speed: 3, spin: 3, balance: 3 },
     airSpecial: 'La Kevolution',
     grindSpecial: 'Le Fil du Port',
-    colors: { hoodie: '#ff6b3d', pants: '#2d3a5c', skin: '#8a5a3c', hair: '#1b1410', cap: '#1d2b4f', shoes: '#f4f1e8' },
+    colors: { hoodie: '#ff6a33', pants: '#2c3f8f', skin: '#7a4a2e', hair: '#17100c', cap: '#26306e', shoes: '#f3ead6', socks: '#f6f2ea', sole: '#3a3550', accent: '#3fd0c9' },
   },
   {
     id: 'lina',
@@ -41,7 +41,7 @@ export const RIDERS: Rider[] = [
     base: { pop: 3, speed: 3, spin: 5, balance: 2 },
     airSpecial: 'La Pirouette Cobalt',
     grindSpecial: 'Le Ruban',
-    colors: { hoodie: '#3fd0c9', pants: '#3b2a4f', skin: '#e0b48f', hair: '#7a2e3a', cap: '#ffd23f', shoes: '#1d1d2b' },
+    colors: { hoodie: '#3fd0c9', pants: '#3b2a4f', skin: '#e0b48f', hair: '#7a2e3a', cap: '#ffd23f', shoes: '#1d1d2b', socks: '#f6f2ea', sole: '#f4f1e8', accent: '#ff6b3d' },
   },
   {
     id: 'tobi',
@@ -51,7 +51,7 @@ export const RIDERS: Rider[] = [
     base: { pop: 2, speed: 3, spin: 2, balance: 5 },
     airSpecial: 'Le Plongeon du Phare',
     grindSpecial: 'Le Grand Fil',
-    colors: { hoodie: '#7bc950', pants: '#4a3b2a', skin: '#c68a5e', hair: '#2a1d14', cap: '#ff5e7e', shoes: '#ffd23f' },
+    colors: { hoodie: '#7bc950', pants: '#4a3b2a', skin: '#c68a5e', hair: '#2a1d14', cap: '#ff5e7e', shoes: '#ffd23f', socks: '#f6f2ea', sole: '#3a2a1c', accent: '#ffd23f' },
   },
   {
     id: 'mara',
@@ -61,7 +61,7 @@ export const RIDERS: Rider[] = [
     base: { pop: 5, speed: 4, spin: 3, balance: 2 },
     airSpecial: "L'Envol de la Mouette",
     grindSpecial: 'La Lame',
-    colors: { hoodie: '#a06bff', pants: '#1f2a3a', skin: '#5e3b28', hair: '#0f0b08', cap: '#f4f1e8', shoes: '#ff6b3d' },
+    colors: { hoodie: '#a06bff', pants: '#1f2a3a', skin: '#5e3b28', hair: '#0f0b08', cap: '#f4f1e8', shoes: '#ff6b3d', socks: '#1d1d2b', sole: '#f4f1e8', accent: '#ffd23f' },
   },
 ];
 

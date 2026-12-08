@@ -200,10 +200,21 @@ export function drawRider(c: CanvasRenderingContext2D, pose: RiderPose, rider: R
   }
 
   // Jambe et bras arrière.
-  limb(c, [{ x: hip.x - 0.04, y: hip.y }, bknee, bfoot], 0.15, shade(col.pants));
-  shoe(c, bfoot, col.shoes);
-  limb(c, [shoulder, elbow(shoulder, bHand, -1), bHand], 0.11, shade(col.hoodie));
+  leg(c, { x: hip.x - 0.04, y: hip.y }, bknee, bfoot, col, true);
+  limb(c, [shoulder, elbow(shoulder, bHand, -1), bHand], 0.12, shade(col.hoodie));
   hand(c, bHand, col.skin);
+  // Capuche rabattue dans le dos.
+  c.save();
+  c.translate(hip.x, hip.y);
+  c.rotate(-lean);
+  c.fillStyle = shade(col.hoodie);
+  c.strokeStyle = OUT;
+  c.lineWidth = 0.035;
+  c.beginPath();
+  c.ellipse(-0.14, 0.54, 0.12, 0.09, -0.5, 0, Math.PI * 2);
+  c.fill();
+  c.stroke();
+  c.restore();
   // Torse (sweat à capuche).
   c.save();
   c.translate(hip.x, hip.y);
@@ -211,30 +222,60 @@ export function drawRider(c: CanvasRenderingContext2D, pose: RiderPose, rider: R
   c.fillStyle = col.hoodie;
   c.strokeStyle = OUT;
   c.lineWidth = 0.035;
+  // Sweat ample : plus large en bas, poche kangourou, cordons.
   c.beginPath();
-  c.roundRect(-0.17, -0.06, 0.34, 0.64, 0.12);
+  c.moveTo(-0.21, -0.06);
+  c.lineTo(0.22, -0.06);
+  c.quadraticCurveTo(0.25, 0.3, 0.17, 0.6);
+  c.lineTo(-0.16, 0.62);
+  c.quadraticCurveTo(-0.25, 0.3, -0.21, -0.06);
+  c.closePath();
   c.fill();
   c.stroke();
-  c.fillStyle = 'rgba(0,0,0,0.12)';
-  c.fillRect(-0.15, 0.02, 0.3, 0.09);
-  c.fillStyle = 'rgba(255,255,255,0.18)';
-  c.fillRect(0.02, 0.22, 0.12, 0.12);
+  c.fillStyle = 'rgba(0,0,0,0.14)';
+  c.fillRect(-0.2, -0.05, 0.41, 0.08);
+  c.beginPath();
+  c.roundRect(-0.02, 0.06, 0.21, 0.17, 0.05);
+  c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.35)';
+  c.lineWidth = 0.02;
+  c.beginPath();
+  c.moveTo(0.1, 0.58);
+  c.lineTo(0.12, 0.4);
+  c.moveTo(0.15, 0.57);
+  c.lineTo(0.17, 0.42);
+  c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.16)';
+  c.fillRect(0.06, 0.3, 0.1, 0.06);
   c.restore();
   // Jambe avant.
-  limb(c, [hip, fknee, ffoot], 0.16, col.pants);
-  shoe(c, ffoot, col.shoes);
+  leg(c, hip, fknee, ffoot, col, false);
   // Tête et casquette.
   c.fillStyle = col.skin;
   c.strokeStyle = OUT;
   c.lineWidth = 0.035;
+  // Boucles qui dépassent de la casquette, derrière la tête.
+  c.fillStyle = col.hair;
+  for (const [dx, dy] of [[-0.15, 0.0], [-0.13, -0.08], [-0.07, -0.12], [-0.17, 0.07]] as const) {
+    c.beginPath();
+    c.arc(head.x + dx, head.y + dy, 0.055, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+  c.fillStyle = col.skin;
   c.beginPath();
-  c.arc(head.x, head.y, 0.14, 0, Math.PI * 2);
+  c.arc(head.x, head.y, 0.145, 0, Math.PI * 2);
   c.fill();
   c.stroke();
   c.fillStyle = col.hair;
   c.beginPath();
-  c.arc(head.x - 0.02, head.y + 0.01, 0.14, Math.PI * 0.55, Math.PI * 1.15);
+  c.arc(head.x - 0.02, head.y + 0.01, 0.145, Math.PI * 0.55, Math.PI * 1.15);
   c.fill();
+  c.fillStyle = col.skin;
+  c.beginPath();
+  c.arc(head.x - 0.075, head.y - 0.035, 0.035, 0, Math.PI * 2);
+  c.fill();
+  c.stroke();
   c.fillStyle = col.cap;
   c.beginPath();
   c.arc(head.x, head.y + 0.02, 0.15, -0.15, Math.PI + 0.15);
@@ -254,18 +295,54 @@ export function drawRider(c: CanvasRenderingContext2D, pose: RiderPose, rider: R
   c.arc(head.x + 0.08, head.y - 0.03, 0.022, 0, Math.PI * 2);
   c.fill();
   // Bras avant.
-  limb(c, [shoulder, elbow(shoulder, fHand, 1), fHand], 0.12, col.hoodie);
+  const fElbow = elbow(shoulder, fHand, 1);
+  limb(c, [shoulder, fElbow, fHand], 0.13, col.hoodie);
+  // Bracelet au poignet.
+  const wr = { x: fHand.x + (fElbow.x - fHand.x) * 0.28, y: fHand.y + (fElbow.y - fHand.y) * 0.28 };
+  limb(c, [wr, { x: wr.x + (fHand.x - fElbow.x) * 0.06, y: wr.y + (fHand.y - fElbow.y) * 0.06 }], 0.075, col.accent);
   hand(c, fHand, col.skin);
   c.restore();
 }
 
-function shoe(c: CanvasRenderingContext2D, f: V, color: string): void {
-  c.fillStyle = color;
+/** Jambe : pantalon large jusqu'à la cheville, chaussette rayée, basket épaisse. */
+function leg(c: CanvasRenderingContext2D, hip: V, k: V, foot: V, col: Rider['colors'], back: boolean): void {
+  const top = { x: foot.x - 0.01, y: foot.y + 0.05 };
+  // Cheville : au-dessus de la basket, légèrement tirée vers le genou.
+  const kd = Math.hypot(k.x - top.x, k.y - top.y) || 1;
+  const ankle = { x: top.x + ((k.x - top.x) / kd) * 0.05, y: top.y + 0.15 };
+  const pants = back ? shade(col.pants) : col.pants;
+  limb(c, [hip, k, { x: ankle.x, y: ankle.y + 0.03 }], back ? 0.19 : 0.2, pants);
+  limb(c, [ankle, top], 0.095, back ? shade(col.socks) : col.socks);
+  // Rayure de la chaussette.
+  c.strokeStyle = col.cap;
+  c.lineWidth = 0.022;
+  c.beginPath();
+  c.moveTo(ankle.x - 0.04, ankle.y - 0.06);
+  c.lineTo(ankle.x + 0.04, ankle.y - 0.06);
+  c.stroke();
+  // Ourlet large qui retombe sur la chaussette.
+  limb(c, [{ x: ankle.x - 0.07, y: ankle.y + 0.02 }, { x: ankle.x + 0.07, y: ankle.y + 0.02 }], 0.045, pants);
+  shoe(c, foot, back ? shade(col.shoes) : col.shoes, col.sole);
+}
+
+function shoe(c: CanvasRenderingContext2D, f: V, color: string, sole: string): void {
   c.strokeStyle = OUT;
   c.lineWidth = 0.03;
+  c.fillStyle = sole;
   c.beginPath();
-  c.roundRect(f.x - 0.09, f.y - 0.04, 0.2, 0.08, 0.035);
+  c.roundRect(f.x - 0.11, f.y - 0.045, 0.24, 0.04, 0.02);
   c.fill();
+  c.stroke();
+  c.fillStyle = color;
+  c.beginPath();
+  c.roundRect(f.x - 0.1, f.y - 0.01, 0.22, 0.085, [0.03, 0.06, 0.02, 0.02]);
+  c.fill();
+  c.stroke();
+  c.strokeStyle = 'rgba(27,21,48,0.45)';
+  c.lineWidth = 0.015;
+  c.beginPath();
+  c.moveTo(f.x + 0.0, f.y + 0.06);
+  c.lineTo(f.x + 0.06, f.y + 0.03);
   c.stroke();
 }
 
