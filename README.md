@@ -31,6 +31,10 @@ Tu as deux minutes par session pour enchaîner les figures sur six spots de Port
 
 Le code : `src/ui/stamp.ts` (module pur), `src/ui/hud.ts`, `src/render/camera.ts` (`punch`). Les contrôles : `tests/stamp.test.ts` et le parcours mobile de `e2e/playthrough.mjs` (tampon vu, pause sans chevauchement).
 
+## Premier plan peint (version 1.5)
+
+Les immeubles du premier plan étaient des silhouettes violettes unies posées sur les décors peints : ils juraient. Ils sont maintenant repeints dans le même style que l'illustration : chaque immeuble prend un enduit du port (ocre, terre cuite, sable, rose) fondu dans la palette du spot, les toits reçoivent un liseré doré du couchant, les façades sont éclairées en haut et ombrées au pied, avec des coups de pinceau, des fenêtres en rangées et des volets bleu canard (fenêtres allumées la nuit). Calculs purs dans `src/render/paint.ts`, testés dans `tests/paint.test.ts`.
+
 ## Kev comme sur l'écran titre
 
 Le rider dessiné en jeu reprend le look de l'illustration titre : sweat corail trop grand (capuche rabattue, cordons crème, poignets côtelés, t-shirt blanc qui dépasse), baggy bleu roi coupé au-dessus du mollet, chaussettes blanches à deux rayures, baskets crème à semelle gomme, casquette bleu roi, boucles qui débordent, oeil mi-clos et bracelet turquoise. Les trois autres riders profitent des mêmes vêtements avec leurs couleurs et leur coiffure (`hairStyle`).

@@ -1,5 +1,6 @@
 import { makeRng, type Rng } from '../core/rng';
 import type { Palette, Spot } from '../game/levels';
+import { facadeColors, paintLayer } from './paint';
 
 /**
  * Arrière-plans en couches parallaxes, peints procéduralement dans des toiles hors écran
@@ -129,10 +130,11 @@ const MOTIFS: Record<string, { far: Motif[]; mid: Motif[] }> = {
   cuvette: { far: [house, palm, tower], mid: [palm, house, palm] },
 };
 
-function drawSkyline(c: CanvasRenderingContext2D, w: number, base: number, s: number, motifs: Motif[], rng: Rng, p: Palette): void {
+function drawSkyline(c: CanvasRenderingContext2D, w: number, base: number, s: number, motifs: Motif[], rng: Rng, p: Palette, tints?: string[]): void {
   let x = -s;
   while (x < w + s) {
     const m = motifs[Math.floor(rng.next() * motifs.length)]!;
+    if (tints) c.fillStyle = tints[Math.floor(rng.next() * tints.length)]!;
     x += m(c, x, base, s, rng, p) + rng.next() * s * 0.3;
   }
 }
@@ -173,16 +175,11 @@ export function buildBackdrop(spot: Spot, w: number, h: number): BackdropLayers 
 
   const mc = mid.getContext('2d')!;
   const midBase = h * 0.74;
+  drawSkyline(mc, tileW, midBase, s * 1.25, motifs.mid, rng, p, facadeColors(p));
   mc.fillStyle = p.mid;
-  drawSkyline(mc, tileW, midBase, s * 1.25, motifs.mid, rng, p);
   mc.fillRect(0, midBase, tileW, h - midBase);
-  windows(mc, tileW, midBase, s * 1.25, rng, p.night ? '#ff8ad8' : mix(p.mid, p.sun, 0.35));
-  // Brume au pied de la couche intermédiaire.
-  const g = mc.createLinearGradient(0, midBase - s * 2, 0, h);
-  g.addColorStop(0, 'rgba(255,255,255,0)');
-  g.addColorStop(1, hexA(p.skyBottom, 0.35));
-  mc.fillStyle = g;
-  mc.fillRect(0, midBase - s * 2, tileW, h);
+  // Premier plan peint (v1.5) : lumière du couchant, liseré doré, coups de pinceau, fenêtres, brume.
+  paintLayer(mc, tileW, h, midBase - s * 1.25 * 2.6, midBase, s * 1.25, p, rng);
   return { far, mid, w: tileW, h };
 }
 
