@@ -19,7 +19,25 @@ export interface Rider {
   base: Record<StatKey, number>;
   airSpecial: string;
   grindSpecial: string;
-  colors: { hoodie: string; pants: string; skin: string; hair: string; cap: string; shoes: string };
+  colors: RiderColors;
+  /** Coiffure qui dépasse de la casquette. */
+  hairStyle: 'boucles' | 'court' | 'queue';
+}
+
+export interface RiderColors {
+  hoodie: string;
+  pants: string;
+  skin: string;
+  hair: string;
+  cap: string;
+  shoes: string;
+  /** Semelle des baskets. */
+  sole: string;
+  /** Chaussettes et leurs deux rayures. */
+  socks: string;
+  stripe: string;
+  /** Bracelet au poignet avant (facultatif). */
+  wrist?: string;
 }
 
 export const RIDERS: Rider[] = [
@@ -31,7 +49,9 @@ export const RIDERS: Rider[] = [
     base: { pop: 3, speed: 3, spin: 3, balance: 3 },
     airSpecial: 'La Kevolution',
     grindSpecial: 'Le Fil du Port',
-    colors: { hoodie: '#ff6b3d', pants: '#2d3a5c', skin: '#8a5a3c', hair: '#1b1410', cap: '#1d2b4f', shoes: '#f4f1e8' },
+    // Fidèle à l'écran titre : sweat corail, baggy et casquette bleu roi, baskets crème à semelle gomme.
+    colors: { hoodie: '#ff6b3d', pants: '#34409c', skin: '#8a5636', hair: '#1b1410', cap: '#3a46b4', shoes: '#f3e6c8', sole: '#c48a52', socks: '#f6f1e6', stripe: '#2d3a8c', wrist: '#3fd0c9' },
+    hairStyle: 'boucles',
   },
   {
     id: 'lina',
@@ -41,7 +61,8 @@ export const RIDERS: Rider[] = [
     base: { pop: 3, speed: 3, spin: 5, balance: 2 },
     airSpecial: 'La Pirouette Cobalt',
     grindSpecial: 'Le Ruban',
-    colors: { hoodie: '#3fd0c9', pants: '#3b2a4f', skin: '#e0b48f', hair: '#7a2e3a', cap: '#ffd23f', shoes: '#1d1d2b' },
+    colors: { hoodie: '#3fd0c9', pants: '#3b2a4f', skin: '#e0b48f', hair: '#7a2e3a', cap: '#ffd23f', shoes: '#1d1d2b', sole: '#f4f1e8', socks: '#f4f1e8', stripe: '#3fd0c9' },
+    hairStyle: 'queue',
   },
   {
     id: 'tobi',
@@ -51,7 +72,8 @@ export const RIDERS: Rider[] = [
     base: { pop: 2, speed: 3, spin: 2, balance: 5 },
     airSpecial: 'Le Plongeon du Phare',
     grindSpecial: 'Le Grand Fil',
-    colors: { hoodie: '#7bc950', pants: '#4a3b2a', skin: '#c68a5e', hair: '#2a1d14', cap: '#ff5e7e', shoes: '#ffd23f' },
+    colors: { hoodie: '#7bc950', pants: '#4a3b2a', skin: '#c68a5e', hair: '#2a1d14', cap: '#ff5e7e', shoes: '#ffd23f', sole: '#3b2f22', socks: '#f4f1e8', stripe: '#7bc950' },
+    hairStyle: 'court',
   },
   {
     id: 'mara',
@@ -61,7 +83,8 @@ export const RIDERS: Rider[] = [
     base: { pop: 5, speed: 4, spin: 3, balance: 2 },
     airSpecial: "L'Envol de la Mouette",
     grindSpecial: 'La Lame',
-    colors: { hoodie: '#a06bff', pants: '#1f2a3a', skin: '#5e3b28', hair: '#0f0b08', cap: '#f4f1e8', shoes: '#ff6b3d' },
+    colors: { hoodie: '#a06bff', pants: '#1f2a3a', skin: '#5e3b28', hair: '#0f0b08', cap: '#f4f1e8', shoes: '#ff6b3d', sole: '#f4f1e8', socks: '#1d1d2b', stripe: '#a06bff' },
+    hairStyle: 'boucles',
   },
 ];
 

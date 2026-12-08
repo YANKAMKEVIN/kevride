@@ -31,6 +31,14 @@ Tu as deux minutes par session pour enchaîner les figures sur six spots de Port
 
 Le code : `src/ui/stamp.ts` (module pur), `src/ui/hud.ts`, `src/render/camera.ts` (`punch`). Les contrôles : `tests/stamp.test.ts` et le parcours mobile de `e2e/playthrough.mjs` (tampon vu, pause sans chevauchement).
 
+## Kev comme sur l'écran titre
+
+Le rider dessiné en jeu reprend le look de l'illustration titre : sweat corail trop grand (capuche rabattue, cordons crème, poignets côtelés, t-shirt blanc qui dépasse), baggy bleu roi coupé au-dessus du mollet, chaussettes blanches à deux rayures, baskets crème à semelle gomme, casquette bleu roi, boucles qui débordent, oeil mi-clos et bracelet turquoise. Les trois autres riders profitent des mêmes vêtements avec leurs couleurs et leur coiffure (`hairStyle`).
+
+![Écran titre, Kev avant, Kev après, puis en jeu](docs/captures/kev-titre-avant-apres.webp)
+
+Le code : `src/render/rider.ts` (`leg`, `arm`, `torso`, `drawHead`, `shoe`), les couleurs dans `src/career/riders.ts`. Le contrôle : `tests/riders.test.ts`.
+
 ## Commandes
 
 | Action | Clavier | Tactile |
