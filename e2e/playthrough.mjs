@@ -199,6 +199,27 @@ async function mobile(browser) {
   await page.evaluate(() => window.__kevride.setBot(true));
   await page.waitForTimeout(4000);
   await shot(page, '13_mobile_session');
+  // Le quai peint (1.6) : sous la margelle, le sol n'est plus une bande grise et unie.
+  const quai = await page.evaluate(() => {
+    const cv = document.getElementById('scene');
+    const k = cv.width / cv.clientWidth;
+    const shot = document.createElement('canvas');
+    shot.width = cv.width;
+    shot.height = cv.height;
+    const g = shot.getContext('2d');
+    g.drawImage(cv, 0, 0);
+    const y0 = Math.round(cv.height * 0.8);
+    const d = g.getImageData(Math.round(cv.width * 0.2), y0, Math.round(cv.width * 0.45), Math.round(cv.height * 0.08) || 1).data;
+    let n = 0, sum = 0, sq = 0, warm = 0;
+    for (let i = 0; i < d.length; i += 16) {
+      const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      sum += l; sq += l * l; warm += d[i] - d[i + 2]; n++;
+    }
+    const mean = sum / n;
+    return { k, spread: Math.sqrt(sq / n - mean * mean), warm: warm / n };
+  });
+  check(quai.spread > 6 && quai.warm > 8, `quai peint : dalles nuancées (écart ${quai.spread.toFixed(1)}) et pierre chaude (${quai.warm.toFixed(1)})`);
+  log(`quai peint : écart ${quai.spread.toFixed(1)}, chaleur ${quai.warm.toFixed(1)}`);
   // Le combo qui claque : un tampon frappe l'écran quand le bot encaisse un combo.
   const stamped = await page.waitForSelector('[data-testid=stamp].on:not(.bail)', { timeout: 20000 }).then(() => true).catch(() => false);
   check(stamped, 'aucun tampon de combo pendant la session');

@@ -3,6 +3,7 @@ import { groundY } from '../game/terrain';
 import type { Prop, Rail, Span, Terrain } from '../game/types';
 import { hexA, mix } from './backdrop';
 import type { Camera } from './camera';
+import { drawQuay } from './quay';
 
 const OUTLINE = '#1b1530';
 
@@ -43,12 +44,14 @@ function drawGround(c: CanvasRenderingContext2D, t: Terrain, cam: Camera, p: Pal
   g.addColorStop(0, p.ground);
   g.addColorStop(1, mix(p.ground, '#140f24', 0.65));
   c.fillStyle = g;
-  c.beginPath();
-  c.moveTo(cam.sx(pts[0]!.x), bottom);
-  for (const q of pts) c.lineTo(cam.sx(q.x), cam.sy(q.y));
-  c.lineTo(cam.sx(pts[pts.length - 1]!.x), bottom);
-  c.closePath();
-  c.fill();
+  const mass = new Path2D();
+  mass.moveTo(cam.sx(pts[0]!.x), bottom);
+  for (const q of pts) mass.lineTo(cam.sx(q.x), cam.sy(q.y));
+  mass.lineTo(cam.sx(pts[pts.length - 1]!.x), bottom);
+  mass.closePath();
+  c.fill(mass);
+  // Le quai peint (1.6) : dalles de pierre, margelle claire et lumière du couchant.
+  drawQuay(c, t, cam, p, L, R, mass);
 
   // Matériaux par tronçon (bois des modules, pavés, métal des fosses).
   for (const sp of t.spans) {
@@ -101,27 +104,6 @@ function drawGround(c: CanvasRenderingContext2D, t: Terrain, cam: Camera, p: Pal
       }
     }
     c.restore();
-  }
-
-  // Bordure de trottoir et joints du béton, pour donner de la matière au sol.
-  c.strokeStyle = 'rgba(10,5,30,0.16)';
-  c.lineWidth = ppm * 0.14;
-  c.beginPath();
-  pts.forEach((q, i) => (i === 0 ? c.moveTo(cam.sx(q.x), cam.sy(q.y) + ppm * 0.42) : c.lineTo(cam.sx(q.x), cam.sy(q.y) + ppm * 0.42)));
-  c.stroke();
-  c.strokeStyle = 'rgba(255,255,255,0.07)';
-  c.lineWidth = ppm * 0.05;
-  c.beginPath();
-  pts.forEach((q, i) => (i === 0 ? c.moveTo(cam.sx(q.x), cam.sy(q.y) + ppm * 0.3) : c.lineTo(cam.sx(q.x), cam.sy(q.y) + ppm * 0.3)));
-  c.stroke();
-  c.strokeStyle = 'rgba(10,5,30,0.1)';
-  c.lineWidth = Math.max(1, ppm * 0.03);
-  for (let x = Math.ceil(L / 3) * 3; x < R; x += 3) {
-    const y = groundY(t, x);
-    c.beginPath();
-    c.moveTo(cam.sx(x), cam.sy(y) + ppm * 0.49);
-    c.lineTo(cam.sx(x), cam.sy(y) + ppm * 1.6);
-    c.stroke();
   }
 
   // Liseré clair du dessus + contour.
