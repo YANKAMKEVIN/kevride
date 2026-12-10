@@ -35,6 +35,17 @@ Le code : `src/ui/stamp.ts` (module pur), `src/ui/hud.ts`, `src/render/camera.ts
 
 Les immeubles du premier plan étaient des silhouettes violettes unies posées sur les décors peints : ils juraient. Ils sont maintenant repeints dans le même style que l'illustration : chaque immeuble prend un enduit du port (ocre, terre cuite, sable, rose) fondu dans la palette du spot, les toits reçoivent un liseré doré du couchant, les façades sont éclairées en haut et ombrées au pied, avec des coups de pinceau, des fenêtres en rangées et des volets bleu canard (fenêtres allumées la nuit). Calculs purs dans `src/render/paint.ts`, testés dans `tests/paint.test.ts`.
 
+## Le quai peint (version 1.6)
+
+- Le sol n'est plus une bande grise et unie sous les décors peints : c'est un vieux quai de pierre chaude, fondu dans la couleur du sol de chaque spot.
+- Grandes dalles en rangs décalés, joints sombres et irréguliers, une nuance par dalle, une arête éclairée et quelques coups de pinceau d'usure.
+- Au bord, une margelle de pierre claire, avec ses joints et son ombre, sur laquelle glisse la lumière du couchant (celle des néons la nuit).
+- Les dalles sont fixées au monde : elles défilent avec le décor, sans scintiller, et suivent les pentes.
+
+![Avant / après : le quai peint](docs/captures/quai-avant-apres.webp)
+
+Le code : `src/render/quay.ts`. Les contrôles : `tests/quay.test.ts` et le parcours mobile `e2e/playthrough.mjs`, qui lit les pixels du sol et vérifie qu'il est nuancé et en pierre chaude.
+
 ## Kev comme sur l'écran titre
 
 Le rider dessiné en jeu reprend le look de l'illustration titre : sweat corail trop grand (capuche rabattue, cordons crème, poignets côtelés, t-shirt blanc qui dépasse), baggy bleu roi coupé au-dessus du mollet, chaussettes blanches à deux rayures, baskets crème à semelle gomme, casquette bleu roi, boucles qui débordent, oeil mi-clos et bracelet turquoise. Les trois autres riders profitent des mêmes vêtements avec leurs couleurs et leur coiffure (`hairStyle`).
